@@ -1,0 +1,231 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using To_Do_List.Models
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - To Do List</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    
+    <style>
+
+        /* ----------- Global Background ----------- */
+        body {
+            background-color: #f4f2fa !important; /* Lavender background */
+            font-family: 'Segoe UI', sans-serif;
+            color: #2f2a3e; /* Dark lavender grey text */
+        }
+
+        /* ----------- Navbar ----------- */
+        .navbar {
+            background-color: #3c345c !important; /* Dark purple */
+            padding: 10px 0;
+        }
+
+        .navbar-brand {
+            font-size: 22px;
+            font-weight: 600;
+            color: #eceaf6 !important; /* Light lavender */
+        }
+
+        .navbar-nav .nav-link {
+            color: #eceaf6 !important;
+            font-weight: 500;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: #dcd4f3 !important;
+        }
+
+        .nav-btn {
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            color: white !important;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.25s ease;
+        }
+        /* ----------- Logout Button ----------- */
+        .logout-btn {
+            background-color: #d9534f !important;
+        }
+
+        .logout-btn:hover {
+            background-color: #c9302c !important;
+        }
+
+        /* ----------- أome Button ----------- */
+        .home-btn {
+            background-color: #7d6bc2;
+        }
+
+        .home-btn:hover {
+            background-color: #6957b0;
+        }
+
+        /* ----------- Task cards Style (Index) ----------- */
+        .task-card {
+            background-color: #ece7f6; /* light lavender card */
+            border-radius: 14px;
+            transition: 0.3s;
+            border: none;
+        }
+
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0px 8px 18px rgba(0,0,0,0.12);
+        }
+
+        .task-card .badge {
+            font-size: 0.9rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+
+        /* ----------- Create, Delete, Edit cards Style ----------- */
+        .form-card {
+            background-color: #ece7f6;
+            border-radius: 14px;
+            padding: 20px;
+            transition: 0.3s;
+            border: none;
+        }
+
+        .form-card:hover {
+            box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+        }
+
+        /* ----------- Buttons Soft Lavender ----------- */
+        .btn-primary {
+            background-color: #7d6bc2 !important;
+            border-color: #7d6bc2 !important;
+            font-weight: 500;
+            padding: 8px 20px;
+        }
+
+        .btn-primary:hover {
+            background-color: #6957b0 !important;
+        }
+
+        .btn-secondary {
+            background-color: #c3bddb !important;
+            border-color: #c3bddb !important;
+        }
+
+        /* ----------- Pagination ----------- */
+        .pagination .page-link {
+            color: #3c345c;
+            border-radius: 50px !important;
+            padding: 8px 16px;
+            margin: 0 3px;
+            font-weight: 600;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #7d6bc2;
+            border-color: #7d6bc2;
+            color: #fff;
+        }
+
+        .pagination .page-link:hover {
+            background-color: #e6e0f3;
+            color: #3c345c;
+        }
+
+        .pagination-block {
+            margin-bottom: 10px !important;
+        }
+
+        /* ----------- Footer ----------- */
+        footer {
+            background: #3c345c;
+            color: #eceaf6 !important;
+            padding: 10px 0;
+            margin-top: 0 !important;
+        }
+
+        .lavender-footer {
+            background-color: #3c345c !important; 
+            color: #eceaf6 !important; 
+            border-top: 1px solid #5a5082; 
+            font-weight: 500;
+            box-shadow: 0px -4px 10px rgba(0,0,0,0.1);
+        }
+
+
+        /* -------- Authentication Cards -------- */
+        .auth-card {
+            max-width: 550px;
+            margin: 80px auto;
+            background-color: #ece7f6;
+            border-radius: 14px;
+            transition: 0.3s;
+            border: none;
+        }
+        .auth-card:hover {
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+        }
+    </style>
+
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-dark border-bottom box-shadow mb-3 custom-navbar">
+            <div class="container-fluid">
+
+                <a class="navbar-brand text-light" asp-controller="Home" asp-action="Index">
+                    To Do List
+                </a>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                    <ul class="navbar-nav ms-auto align-items-center">
+
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item">
+                                <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="nav-btn logout-btn" 
+                                            onclick="return confirm('Are you sure you want to logout?');"
+                                            style="text-decoration:none;">
+                                        Logout
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                   
+                    </ul>
+                </div>
+
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="lavender-footer mt-auto">
+        <div class="container text-center py-2">
+            &copy; 2025 - To Do List
+        </div>
+    </footer>
+
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

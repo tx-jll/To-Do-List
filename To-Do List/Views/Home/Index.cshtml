@@ -1,0 +1,68 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using To_Do_List.Models
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+@{
+    ViewData["Title"] = "Welcome";
+    var user = UserManager.GetUserAsync(User).Result;
+}
+
+<div class="welcome-container text-center mt-5">
+
+    <h1 class="welcome-title mb-3">
+        Welcome to Your To-Do List App ✨
+    </h1>
+
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <h3 class="welcome-user mb-4">
+            Hello, @user.FullName 👋
+        </h3>
+
+        <a asp-controller="Tasks" asp-action="Index"
+           class="btn btn-primary btn-lg shadow-sm">
+            My Tasks
+        </a>
+    }
+    else
+    {
+        <p class="welcome-sub mb-4">
+            Stay organized, be productive, and track your daily tasks easily 💜
+        </p>
+
+        <a asp-area="Identity" asp-page="/Account/Login"
+           class="btn btn-primary btn-lg me-3 shadow-sm">
+            Login
+        </a>
+
+        <a asp-area="Identity" asp-page="/Account/Register"
+           class="btn btn-secondary btn-lg shadow-sm">
+            Register
+        </a>
+    }
+
+</div>
+
+<style>
+    .welcome-title {
+        color: #3c345c;
+        font-weight: 700;
+    }
+
+    .welcome-user {
+        color: #6f63a0;
+        font-weight: 600;
+    }
+
+    .welcome-sub {
+        font-size: 1.2rem;
+        color: #4d4568;
+    }
+
+    .welcome-container a {
+        border-radius: 10px;
+        padding: 10px 25px;
+        font-weight: 600;
+    }
+</style>
